@@ -1,0 +1,17 @@
+{
+  "name": "sq-whatsapp-bot-baileys",
+  "version": "1.0.0",
+  "description": "WhatsApp бот (Baileys) - SQ & KH Бухгалтерия",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "keywords": ["whatsapp", "bot", "baileys"],
+  "author": "Zhanbolat",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.6.0",
+    "@supabase/supabase-js": "^2.39.3",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
