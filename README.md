@@ -1,70 +1,90 @@
-# 🤖 WhatsApp Бот (Baileys) - ТҰРАҚТЫ НҰСҚА
+# WhatsApp Business бот (Meta Cloud API)
 
-100% тегін WhatsApp бот бухгалтерия үшін
+Мақсат: аударма және тур қызметтері үшін лид жинау, баға/мерзім сұрау, тапсырысты тіркеу.
 
----
+## 📁 Файл құрылымы
+```
+.
+├── src
+│   ├── config.ts
+│   ├── index.ts
+│   ├── services
+│   │   ├── conversation.ts
+│   │   ├── sheets.ts
+│   │   └── whatsapp.ts
+│   └── utils
+│       └── logger.ts
+├── .env.example
+├── package.json
+└── tsconfig.json
+```
 
-## ⚡ ҚЫСҚАША ОРНАТУ:
+## 🧭 Архитектура жоспары
+- **Webhook қабаты (Express)**: Meta WhatsApp Cloud API webhook-тарын қабылдайды, verify өңдейді.
+- **Conversation state**: user -> қадам (тіл таңдау → қызмет → бриф).
+- **Сервистер**:
+  - `whatsapp.ts`: Cloud API-ға message жіберу.
+  - `sheets.ts`: Google Sheets-ке лид жазу және статус іздеу.
+- **Config/Logs**: `.env` арқылы конфиг, минималды логтар.
 
-### 1. Пакеттерді орнату
+## ⚙️ Орнату
+
+### 1) Пакеттерді орнату
 ```bash
 npm install
 ```
 
-### 2. .env файл жасау
-
-`.env.example` файлды көшіріп, `.env` деп атаңыз.
-
-Ішіне өз USER ID-ңізді қойыңыз:
+### 2) .env жасау
+`.env.example` көшіріп, `.env` жасаңыз:
 ```
-USER_ID=928c1c4f-59da-4690-9a0f-35f072817ca5
+PORT=3000
+TOKEN=your_meta_whatsapp_cloud_api_token
+PHONE_NUMBER_ID=your_phone_number_id
+VERIFY_TOKEN=your_webhook_verify_token
+SHEET_ID=your_google_sheet_id
+GOOGLE_CREDENTIALS_JSON={...}
 ```
 
-### 3. Бастау
+> `GOOGLE_CREDENTIALS_JSON` — Google Service Account JSON-ды толық (бір жолда) орналастырыңыз.
+
+### 3) Google Sheets дайындау
+1. Google Sheet ашыңыз, атауын `Leads` деп қойыңыз.
+2. 1-қатарға колонкалар:
+   ```
+   id | createdAt | status | language | service | fullName | phone | city | documentOrRoute | volume | deadline | note
+   ```
+3. Service Account email-ға sheet-ке Editor рұқсатын беріңіз.
+
+### 4) Локалды іске қосу
 ```bash
+npm run dev
+```
+
+### 5) Продакшн build
+```bash
+npm run build
 npm start
 ```
 
-### 4. QR code сканерлеу
+## 🌐 Webhook баптау (Meta Cloud API)
+1. Meta Developer → WhatsApp → Configuration.
+2. Webhook URL: `https://<your-domain>/webhook`
+3. Verify Token: `.env` ішіндегі `VERIFY_TOKEN`.
+4. Subscribe to messages events.
 
-Телефондағы WhatsApp-пен QR code-ты сканерлеңіз!
+## 📌 Командалар
+- `/help` — командалар тізімі.
+- `/status ID` — статус қайтару.
 
----
+## ✅ Тест кейстер
+1. **Тіл таңдау**: қолданушы `KZ` / `RU` жібереді → келесі қадам.
+2. **Қате тіл**: `English` → қайта таңдау сұрайды.
+3. **Қызмет таңдауы**: `Аударма` / `Тур` → бриф жинауға өтеді.
+4. **Бриф толық**: барлық сұрақтарға жауап берген соң, Sheets-ке жазылады және ID келеді.
+5. **/status дұрыс ID**: статус қайтарылады.
+6. **/status қате ID**: ID табылмады деп жауап.
+7. **/help**: командалар тізімі.
 
-## 💬 КОМАНДАЛАР:
-
-```
-"5000 алдым аударма" → Кіріс қосу
-"3000 шықтым жалақы" → Шығын қосу
-"Бүгін қанша?" → Есеп көру
-"Клиент Асан" → Клиент іздеу
-"көмек" → Барлық командалар
-```
-
----
-
-## 📁 ФАЙЛДАР:
-
-- `bot.js` - Негізгі бот коды
-- `package.json` - Пакеттер
-- `.env` - Конфигурация (жасау керек!)
-
----
-
-## 💰 ҚҰНЫ: 0₸
-
-Толық тегін! 🎉
-
----
-
-## ✅ АРТЫҚШЫЛЫҚТАРЫ:
-
-- ✅ Baileys (тұрақты!)
-- ✅ Puppeteer жоқ (жылдамырақ)
-- ✅ Timeout мәселесі жоқ
-- ✅ 100% жұмыс істейді
-
----
-
-Жасалған: 2026-02-07
-Тілі: Қазақша 🇰🇿
+## 🛟 Ескертулер
+- Бот state-і memory-де, restart болғанда диалог қайта басталады.
+- Қате өңдеу/логтар базалық деңгейде қосылған.
